@@ -111,16 +111,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     :root { color-scheme: dark; --ink: #edf6f1; --quiet: #adbfba; --line: #36504a; --accent: #80f4b1; }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; background: #091211; color: var(--ink); font: 16px/1.45 "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    main { position: relative; max-width: 440px; margin: auto; padding: clamp(34px, 8vh, 80px) 20px 40px; }
+    main { position: relative; max-width: 440px; margin: auto; padding: max(27px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom)); }
     header, summary, .result { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-    header { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    header { align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
     h1 { margin: 0; color: var(--accent); font-size: 29px; font-weight: 650; letter-spacing: -.035em; }
+    #budget-label { display: block; margin-top: 2px; }
     .pair { position: relative; display: block; flex: none; }
     .pair select { min-height: 44px; appearance: none; border: 0; border-radius: 8px; padding: 0 19px 0 5px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; cursor: pointer; }
     .pair::after { content: ""; position: absolute; top: 17px; right: 4px; width: 6px; height: 6px; border: solid var(--quiet); border-width: 0 1px 1px 0; transform: rotate(45deg); pointer-events: none; }
     .hint, #budget-label, #status { color: var(--quiet); font-size: 14px; }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .prices { margin-top: 24px; grid-template-columns: repeat(2, max-content); gap: 20px; }
+    .prices { margin-top: 20px; grid-template-columns: repeat(2, max-content); gap: 16px; }
     .prices input { width: calc(7ch + 18px); padding-inline: 8px; }
     .fx-rate { margin-top: 12px; width: fit-content; }
     .fx-rate input { width: calc(7ch + 18px); }
@@ -130,22 +131,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     input::placeholder { color: #8da298; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     ::selection { color: #09120d; background: var(--accent); }
-    .result { align-items: flex-end; margin-top: 24px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-    .lot { display: block; color: var(--accent); font-size: clamp(36px, 12vw, 60px); line-height: 1; font-weight: 650; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .ticket { margin-top: 20px; padding: 14px 13px 12px; border: 1px solid var(--line); border-radius: 12px; background: #101e19; }
+    .result { align-items: flex-start; gap: 9px; }
+    .lot { display: block; color: var(--accent); font-size: clamp(34px, 11vw, 53px); line-height: 1.03; font-weight: 650; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     .lot:empty::after { content: "—"; color: #82988d; }
-    .caption { display: block; margin-bottom: 4px; font-size: 14px; color: var(--quiet); }
+    .caption { display: block; margin-bottom: 5px; font-size: 13px; color: var(--quiet); }
     #units { display: block; margin-top: 4px; font-size: 12px; color: var(--quiet); }
     #units:empty { display: none; }
     .loss { text-align: right; min-width: 0; overflow-wrap: anywhere; }
-    #loss { font-weight: 650; }
+    #loss { font-size: 21px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .risk-budget { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--quiet); }
+    #risk-cap { color: var(--ink); font-variant-numeric: tabular-nums; }
     #status { margin: 10px 0 0; min-height: 21px; }
+    #status:empty { display: none; }
     #status[data-error="true"] { color: #ffc0ad; }
     details { margin-top: 12px; }
     summary { align-items: center; min-height: 48px; font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; }
     summary::-webkit-details-marker { display: none; }
     summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin: 0 3px 4px 0; flex: none; }
     details[open] summary::after { transform: rotate(225deg); margin-bottom: 0; }
-    #budget-label { margin-left: auto; font-weight: 400; }
+    #cost-label { margin-left: auto; color: var(--quiet); font-size: 12px; font-weight: 400; text-align: right; }
     .settings { margin-top: 10px; }
     .hint { margin: 12px 0 0; }
     .market {
@@ -202,7 +207,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="market" aria-hidden="true"><div class="quote-rain"></div></div>
 <main>
   <header>
-    <h1>AMD Риск</h1>
+    <div><h1>AMD Риск</h1><span id="budget-label"></span></div>
     <label class="pair">
       <select id="pair" aria-label="Валютная пара">
         <option>EUR/USD</option>
@@ -220,14 +225,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <label class="fx-rate" id="fx-rate" hidden>Текущий USD/CHF в OANDA
       <input name="usdchf" inputmode="decimal" disabled>
     </label>
-    <div class="result" aria-live="polite">
-      <div><label class="caption" for="lots">Объём, лоты</label><output class="lot" id="lots"></output><span id="units"></span></div>
-      <div class="loss"><span class="caption">Риск по стопу</span><span id="loss">—</span></div>
-    </div>
-    <p id="status" role="status"></p>
+    <section class="ticket" aria-label="Расчёт позиции">
+      <div class="result" aria-live="polite">
+        <div><label class="caption" for="lots">Объём, лоты</label><output class="lot" id="lots"></output><span id="units"></span></div>
+        <div class="loss"><span class="caption">Риск по стопу</span><span id="loss">—</span></div>
+      </div>
+      <div class="risk-budget"><span id="risk-label">Бюджет на сделку</span><strong id="risk-cap"></strong></div>
+      <p id="status" role="status"></p>
+    </section>
 
     <details>
-      <summary>Лимиты и расходы <span id="budget-label"></span></summary>
+      <summary>Лимиты и расходы <span id="cost-label"></span></summary>
       <div class="grid settings">
         <label>Лимит счёта на новый вход, $<input name="room" inputmode="decimal" placeholder="Не задан" aria-describedby="limits"></label>
         <label>Комиссия туда и обратно, $/лот<input name="commission" inputmode="decimal" value="7"></label>
@@ -245,6 +253,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const byId = id => document.getElementById(id);
   const pair = byId('pair');
   const number = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 5 });
+  const pipNumber = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 5 });
   const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'USD' });
   const accountSize = 10000;
   const riskPercent = 1;
@@ -258,7 +267,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     'EUR/CHF': ['0,94000', '0,93900']
   };
   const field = name => form.elements.namedItem(name);
-  byId('budget-label').textContent = `$${accountNumber.format(accountSize)} · ${riskPercent}%`;
+  byId('budget-label').textContent = `Счёт $${accountNumber.format(accountSize)} · риск ${riskPercent}%`;
 
   function parseDecimal(value) {
     const normalized = value.trim().replace(',', '.');
@@ -295,29 +304,40 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return { message: 'Проверь числовые значения в настройках', error: true };
     }
 
-    const priceLoss = Math.abs(priceTicks[0] - priceTicks[1]) + slippage * 10;
+    const stopTicks = Math.abs(priceTicks[0] - priceTicks[1]);
+    const priceLoss = stopTicks + slippage * 10;
     const lossPerLot = priceLoss / chfPerDollar + fee;
-    const steps = Math.floor(Math.min(risk, room) / (lossPerLot * lotStep));
-    if (!Number.isSafeInteger(steps) || !Number.isFinite(lossPerLot)) {
+    const stepUnits = Math.round(lotStep * 100000);
+    const budget = Math.min(risk, room);
+    const steps = Math.floor((budget * 100000) / (lossPerLot * stepUnits));
+    const units = steps * stepUnits;
+    if (!Number.isSafeInteger(units) || !Number.isFinite(lossPerLot)) {
       return { message: 'Проверь числа в настройках', error: true };
     }
-    const lots = Number((steps * lotStep).toFixed(5));
+    const lots = units / 100000;
     if (lots < minimumLot) return { message: 'Пропуск · даже минимальный лот превышает лимит', error: true };
 
     const loss = lots * lossPerLot;
-    const direction = prices[1] < prices[0] ? 'Лонг' : 'Шорт';
+    const distance = `${prices[1] < prices[0] ? 'Лонг' : 'Шорт'} · стоп ${pipNumber.format(stopTicks / 10)} пип.`;
     return {
-      lots, loss,
-      message: hasLimit ? `${direction} · остаток ${money.format(room - loss)}` : `${direction} · лимит проп-счёта не задан`
+      lots, loss, units,
+      message: hasLimit ? `${distance} · запас ${money.format(Math.max(0, room - loss))}` : distance
     };
   }
 
   function update() {
     const fields = Object.fromEntries(new FormData(form));
     const result = calculate(fields, pair.value);
+    const hasLimit = fields.room.trim() !== '';
+    const limit = parseDecimal(fields.room);
+    byId('risk-label').textContent = hasLimit ? 'Бюджет с учётом лимита' : 'Бюджет · без проп-лимита';
+    byId('risk-cap').textContent = hasLimit && !Number.isFinite(limit) ? '—' : money.format(hasLimit ? Math.min(risk, limit) : risk);
+    const costs = [fields.commission, fields.extra].map(parseDecimal);
+    byId('cost-label').textContent = costs.every(Number.isFinite) ?
+      `$${pipNumber.format(costs[0])}/лот · ${pipNumber.format(costs[1])} пип.` : 'Проверь расходы';
     byId('lots').textContent = result.lots === undefined ? '' : number.format(result.lots);
     byId('units').textContent = result.lots === undefined ? '' :
-      `${accountNumber.format(Math.round(result.lots * 100000))} ед. ${pair.value.slice(0, 3)}`;
+      `${accountNumber.format(result.units)} ед. ${pair.value.slice(0, 3)}`;
     byId('loss').textContent = result.loss === undefined ? '—' : money.format(result.loss);
     byId('status').textContent = result.message;
     byId('status').dataset.error = Boolean(result.error);
